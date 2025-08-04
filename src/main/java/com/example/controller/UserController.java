@@ -2,7 +2,6 @@ package com.example.controller;
 
 import com.example.model.User;
 import com.example.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,9 +14,11 @@ import javax.validation.Valid;
 @RequestMapping("/users")
 public class UserController {
 
+    private static final String REDIRECT_USERS = "redirect:/users";
+    private static final String SUCCESS_ATTRIBUTE = "success";
+
     private final UserService userService;
 
-    @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
     }
@@ -42,15 +43,15 @@ public class UserController {
             return "add-user";
         }
         userService.createUser(user);
-        redirectAttributes.addFlashAttribute("success", "User added successfully!");
-        return "redirect:/users";
+        redirectAttributes.addFlashAttribute(SUCCESS_ATTRIBUTE, "User added successfully!");
+        return REDIRECT_USERS;
     }
 
     @GetMapping("/edit")
-    public String showEditForm(@RequestParam("id") Long id, Model model) {
+    public String showEditForm(@RequestParam Long id, Model model) {
         User user = userService.getUserById(id);
         if (user == null) {
-            return "redirect:/users";
+            return REDIRECT_USERS;
         }
         model.addAttribute("user", user);
         return "edit-user";
@@ -64,14 +65,14 @@ public class UserController {
             return "edit-user";
         }
         userService.updateUser(user);
-        redirectAttributes.addFlashAttribute("success", "User updated successfully!");
-        return "redirect:/users";
+        redirectAttributes.addFlashAttribute(SUCCESS_ATTRIBUTE, "User updated successfully!");
+        return REDIRECT_USERS;
     }
 
     @PostMapping("/delete")
     public String deleteUser(@RequestParam Long id, RedirectAttributes redirectAttributes) {
         userService.deleteUser(id);
-        redirectAttributes.addFlashAttribute("success", "User deleted successfully!");
-        return "redirect:/users";
+        redirectAttributes.addFlashAttribute(SUCCESS_ATTRIBUTE, "User deleted successfully!");
+        return REDIRECT_USERS;
     }
 }
