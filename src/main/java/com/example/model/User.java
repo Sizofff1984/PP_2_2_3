@@ -1,11 +1,13 @@
 package com.example.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
+import jakarta.persistence.*;
+
 
 @Entity
 @Table(name = "users")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

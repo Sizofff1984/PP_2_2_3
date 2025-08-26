@@ -1,53 +1,52 @@
 package com.example.service;
 
-import com.example.dao.UserDao;
 import com.example.model.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
 
-    private final UserDao userDao;
+    private final UserRepository userRepository;
 
-    @Autowired
-    public UserServiceImpl(UserDao userDao) {
-        this.userDao = userDao;
+    public UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<User> getAllUsers() {
-        return userDao.findAll();
+        return userRepository.findAll();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public User getUserById(Long id) {
-        return userDao.findById(id)
+        return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
     }
 
     @Override
-    @Transactional
     public User createUser(User user) {
-        return userDao.save(user);
-    }
-
-    @Override
-    @Transactional
-    public User updateUser(User user) {
-        if (user.getId() == null || !userDao.findById(user.getId()).isPresent()) {
-            throw new RuntimeException("User not found or id is null");
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email already exists: " + user.getEmail());
         }
-        return userDao.save(user);
+        return userRepository.save(user);
     }
 
     @Override
-    @Transactional
+    public User updateUser(User user) {
+        User existingUser = getUserById(user.getId());
+        existingUser.setName(user.getName());
+        existingUser.setEmail(user.getEmail());
+        existingUser.setAge(user.getAge());
+        return userRepository.save(existingUser);
+    }
+
+    @Override
     public void deleteUser(Long id) {
-        userDao.deleteById(id);
+        User user = getUserById(id);
+        userRepository.delete(user);
     }
 }
